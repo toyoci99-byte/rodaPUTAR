@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roda Putar Acak</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .input-section, .wheel-section, .result-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section h2, .wheel-section h2, .result-section h2 {
+            color: #444;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            border-color: #6a11cb;
+            outline: none;
+        }
+
+        button {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .secondary-btn {
+            background: linear-gradient(to right, #f093fb, #f5576c);
+        }
+
+        .name-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            min-height: 50px;
+        }
+
+        .name-tag {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            box-shadow: 0 3px 8px rgba(106, 17, 203, 0.2);
+        }
+
+        .name-tag.removed {
+            background: linear-gradient(to right, #f093fb, #f5576c);
+            opacity: 0.7;
+            text-decoration: line-through;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 30px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #ff9a9e, #fad0c4, #fad0c4, #a1c4fd, #a1c4fd,
+                #c2e9fb, #c2e9fb, #ffecd2, #ffecd2, #ff9a9e
+            );
+            position: relative;
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.32, 0.97);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background-color: white;
+            border-radius: 50%;
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6a11cb;
+            font-size: 1.5rem;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            z-index: 20;
+            color: #ff4757;
+            font-size: 40px;
+            filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.3));
+        }
+
+        .result-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .selected-name {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #6a11cb;
+            margin: 15px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .status-info {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .remaining-count {
+            color: #6a11cb;
+        }
+
+        .selected-count {
+            color: #ff4757;
+        }
+
+        .reset-btn {
+            background: linear-gradient(to right, #ff9a9e, #fecfef);
+            color: #333;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .instructions {
+            background-color: #f0f8ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .instruction-title {
+            font-weight: bold;
+            color: #6a11cb;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .wheel-container {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-random"></i> Roda Putar Acak</h1>
+        <p class="subtitle">Masukkan nama-nama, putar roda, dan lihat siapa yang terpilih secara acak!</p>
+        
+        <div class="input-section">
+            <h2><i class="fas fa-users"></i> Masukkan Nama Peserta</h2>
+            <div class="input-area">
+                <input type="text" id="nameInput" placeholder="Masukkan nama peserta...">
+                <button id="addNameBtn"><i class="fas fa-plus"></i> Tambah</button>
+            </div>
+            <div id="nameList" class="name-list">
+                <!-- Daftar nama akan muncul di sini -->
+            </div>
+            <button id="startBtn" class="hidden"><i class="fas fa-play"></i> Mulai Putar</button>
+        </div>
+        
+        <div class="wheel-section hidden">
+            <h2><i class="fas fa-redo-alt"></i> Putar Roda</h2>
+            <div class="status-info">
+                <div>Tersisa: <span id="remainingCount" class="remaining-count">0</span> nama</div>
+                <div>Terpilih: <span id="selectedCount" class="selected-count">0</span> nama</div>
+            </div>
+            
+            <div class="wheel-container">
+                <div class="pointer">
+                    <i class="fas fa-caret-down"></i>
+                </div>
+                <div class="wheel" id="wheel">
+                    <div class="wheel-center">
+                        <i class="fas fa-random"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-section">
+                <h2><i class="fas fa-trophy"></i> Hasil</h2>
+                <div class="result-display">
+                    <div>Nama yang terpilih:</div>
+                    <div id="selectedName" class="selected-name">-</div>
+                </div>
+                
+                <div class="controls">
+                    <button id="spinAgainBtn"><i class="fas fa-redo"></i> Putar Lagi</button>
+                    <button id="stopBtn" class="secondary-btn"><i class="fas fa-stop"></i> Berhenti</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <div class="instruction-title"><i class="fas fa-info-circle"></i> Cara Menggunakan:</div>
+            <ol>
+                <li>Masukkan nama peserta satu per satu di kotak input dan klik "Tambah"</li>
+                <li>Setelah semua nama ditambahkan, klik "Mulai Putar" untuk memulai</li>
+                <li>Klik "Putar Lagi" untuk memilih nama berikutnya secara acak</li>
+                <li>Nama yang sudah terpilih tidak akan muncul lagi di putaran berikutnya</li>
+                <li>Klik "Berhenti" untuk kembali ke awal dan menghapus semua data</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Variabel global
+        let allNames = [];
+        let remainingNames = [];
+        let selectedNames = [];
+        let isSpinning = false;
+        let wheelAngle = 0;
+
+        // Elemen DOM
+        const nameInput = document.getElementById('nameInput');
+        const addNameBtn = document.getElementById('addNameBtn');
+        const startBtn = document.getElementById('startBtn');
+        const nameList = document.getElementById('nameList');
+        const inputSection = document.querySelector('.input-section');
+        const wheelSection = document.querySelector('.wheel-section');
+        const wheel = document.getElementById('wheel');
+        const selectedNameElement = document.getElementById('selectedName');
+        const spinAgainBtn = document.getElementById('spinAgainBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const remainingCountElement = document.getElementById('remainingCount');
+        const selectedCountElement = document.getElementById('selectedCount');
+
+        // Fungsi untuk menambahkan nama ke daftar
+        function addName() {
+            const name = nameInput.value.trim();
+            
+            if (name === '') {
+                alert('Masukkan nama terlebih dahulu!');
+                return;
+            }
+            
+            if (allNames.includes(name)) {
+                alert('Nama sudah ada dalam daftar!');
+                return;
+            }
+            
+            // Tambahkan nama ke array
+            allNames.push(name);
+            
+            // Buat elemen untuk nama
+            const nameTag = document.createElement('div');
+            nameTag.className = 'name-tag';
+            nameTag.innerHTML = `
+                <span>${name}</span>
+                <i class="fas fa-times remove-name" data-name="${name}"></i>
+            `;
+            
+            nameList.appendChild(nameTag);
+            
+            // Reset input
+            nameInput.value = '';
+            nameInput.focus();
+            
+            // Tampilkan tombol mulai jika ada minimal 2 nama
+            if (allNames.length >= 2) {
+                startBtn.classList.remove('hidden');
+            }
+            
+            // Tambahkan event listener untuk menghapus nama
+            const removeBtn = nameTag.querySelector('.remove-name');
+            removeBtn.addEventListener('click', removeName);
+        }
+
+        // Fungsi untuk menghapus nama dari daftar
+        function removeName(event) {
+            const nameToRemove = event.target.getAttribute('data-name');
+            
+            // Hapus dari array
+            const index = allNames.indexOf(nameToRemove);
+            if (index > -1) {
+                allNames.splice(index, 1);
+            }
+            
+            // Hapus elemen dari DOM
+            event.target.parentElement.remove();
+            
+            // Sembunyikan tombol mulai jika kurang dari 2 nama
+            if (allNames.length < 2) {
+                startBtn.classList.add('hidden');
+            }
+        }
+
+        // Fungsi untuk memulai permainan
+        function startGame() {
+            if (allNames.length < 2) {
+                alert('Minimal harus ada 2 nama untuk memulai!');
+                return;
+            }
+            
+            // Inisialisasi daftar nama
+            remainingNames = [...allNames];
+            selectedNames = [];
+            
+            // Update tampilan
+            updateCounts();
+            
+            // Sembunyikan input section, tampilkan wheel section
+            inputSection.classList.add('hidden');
+            wheelSection.classList.remove('hidden');
+            
+            // Reset tampilan hasil
+            selectedNameElement.textContent = '-';
+            
+            // Putar pertama kali
+            spinWheel();
+        }
+
+        // Fungsi untuk memutar roda
+        function spinWheel() {
+            if (isSpinning || remainingNames.length === 0) return;
+            
+            isSpinning = true;
+            
+            // Pilih nama secara acak dari yang tersisa
+            const randomIndex = Math.floor(Math.random() * remainingNames.length);
+            const selectedName = remainingNames[randomIndex];
+            
+            // Pindahkan nama dari remainingNames ke selectedNames
+            remainingNames.splice(randomIndex, 1);
+            selectedNames.push(selectedName);
+            
+            // Update tampilan jumlah
+            updateCounts();
+            
+            // Hitung sudut putaran (minimal 5 putaran + offset untuk nama yang dipilih)
+            const rotations = 5;
+            const segmentAngle = 360 / (remainingNames.length + selectedNames.length);
+            const targetSegment = selectedNames.length - 1;
+            const extraRotation = 360 - (segmentAngle * targetSegment);
+            
+            const totalRotation = (rotations * 360) + extraRotation;
+            
+            // Reset dan putar roda
+            wheel.style.transform = `rotate(${wheelAngle}deg)`;
+            
+            // Trigger reflow
+            void wheel.offsetWidth;
+            
+            // Terapkan putaran dengan animasi
+            wheelAngle -= totalRotation;
+            wheel.style.transform = `rotate(${wheelAngle}deg)`;
+            
+            // Tampilkan nama yang terpilih setelah jeda
+            setTimeout(() => {
+                selectedNameElement.textContent = selectedName;
+                isSpinning = false;
+                
+                // Perbarui daftar nama
+                updateNameList();
+                
+                // Nonaktifkan tombol putar lagi jika tidak ada nama tersisa
+                if (remainingNames.length === 0) {
+                    spinAgainBtn.disabled = true;
+                    spinAgainBtn.innerHTML = '<i class="fas fa-check"></i> Semua Nama Terpilih';
+                    spinAgainBtn.style.opacity = '0.7';
+                    spinAgainBtn.style.cursor = 'not-allowed';
+                }
+            }, 3000); // Sesuaikan dengan durasi animasi putaran
+        }
+
+        // Fungsi untuk memperbarui tampilan jumlah
+        function updateCounts() {
+            remainingCountElement.textContent = remainingNames.length;
+            selectedCountElement.textContent = selectedNames.length;
+        }
+
+        // Fungsi untuk memperbarui daftar nama
+        function updateNameList() {
+            // Hapus semua elemen nama
+            nameList.innerHTML = '';
+            
+            // Tambahkan semua nama dengan status yang sesuai
+            allNames.forEach(name => {
+                const nameTag = document.createElement('div');
+                nameTag.className = `name-tag ${selectedNames.includes(name) ? 'removed' : ''}`;
+                
+                let icon = selectedNames.includes(name) ? 'fa-check' : 'fa-user';
+                let statusText = selectedNames.includes(name) ? ' (Terpilih)' : '';
+                
+                nameTag.innerHTML = `
+                    <i class="fas ${icon}"></i>
+                    <span>${name}${statusText}</span>
+                `;
+                
+                nameList.appendChild(nameTag);
+            });
+        }
+
+        // Fungsi untuk menghentikan permainan dan reset
+        function stopGame() {
+            // Reset semua data
+            allNames = [];
+            remainingNames = [];
+            selectedNames = [];
+            isSpinning = false;
+            wheelAngle = 0;
+            
+            // Reset tampilan
+            nameList.innerHTML = '';
+            selectedNameElement.textContent = '-';
+            nameInput.value = '';
+            
+            // Reset tombol putar lagi
+            spinAgainBtn.disabled = false;
+            spinAgainBtn.innerHTML = '<i class="fas fa-redo"></i> Putar Lagi';
+            spinAgainBtn.style.opacity = '1';
+            spinAgainBtn.style.cursor = 'pointer';
+            
+            // Sembunyikan wheel section, tampilkan input section
+            wheelSection.classList.add('hidden');
+            inputSection.classList.remove('hidden');
+            startBtn.classList.add('hidden');
+            
+            // Fokus ke input
+            nameInput.focus();
+        }
+
+        // Event Listeners
+        addNameBtn.addEventListener('click', addName);
+        
+        nameInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                addName();
+            }
+        });
+        
+        startBtn.addEventListener('click', startGame);
+        spinAgainBtn.addEventListener('click', spinWheel);
+        stopBtn.addEventListener('click', stopGame);
+
+        // Inisialisasi: fokus ke input
+        nameInput.focus();
+    </script>
+</body>
+</html>
